@@ -9,11 +9,11 @@
 
 Nom: [Posa el teu nom aquí]
 
-Nom del company/a: [Posa el nom del teu company/a aquí]
+Nom del company/a: Jordi Evstegneev
 
 Número de grup: [Posa el número el vostre grup aquí]
 
-Classe: [Posa la classe aquí]
+Classe: Projecte Intermodular
 
 Curs: GM Sistemes Microinformàtics i Xarxes 2026-2027
 
