@@ -91,17 +91,7 @@ git restore "Tasca 2 - Git, viatjant pel temps/00-installer-config.yaml"
 
 > Nota: el primer intent amb `git restore 00-installer-config.yaml` va fallar (`pathspec did not match`) perquè el fitxer no és a l'arrel del repositori.
 
-### Comprovació
 
-```powershell
-git status
-```
-
-![git status net](img/06-status-net.png)
-
-El fitxer torna a l'estat del darrer commit i el working tree queda net (*nothing to commit, working tree clean*).
-
----
 
 ## Part 4: Recuperar versions anteriors (commits)
 
