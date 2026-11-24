@@ -7,11 +7,11 @@
   />
 </p>
 
-Nom: [Posa el teu nom aquí]
+Nom: Sergi Novell Valls
 
 Nom del company/a: Jordi Evstegneev
 
-Número de grup: [Posa el número el vostre grup aquí]
+Número de grup: 
 
 Classe: Projecte Intermodular
 
