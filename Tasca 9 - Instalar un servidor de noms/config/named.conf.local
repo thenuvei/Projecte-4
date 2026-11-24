@@ -1,0 +1,20 @@
+// Zona directa (nom -> IP)
+zone "digicore-17.test" {
+	type master;
+	file "/etc/bind/db.digicore-17.test";
+	allow-transfer { none; };   // canviar per la IP del servidor del company
+};
+
+// Zona inversa (IP -> nom) de la xarxa 192.168.56.0/24
+zone "56.168.192.in-addr.arpa" {
+	type master;
+	file "/etc/bind/db.192.168.56";
+	allow-transfer { none; };   // canviar per la IP del servidor del company
+};
+
+// Zona secundaria del domini del company (pendent de fer amb el company)
+// zone "digicore-XX.test" {
+//	type slave;
+//	file "/var/cache/bind/db.digicore-XX.test";
+//	masters { IP_SERVIDOR_COMPANY; };
+// };

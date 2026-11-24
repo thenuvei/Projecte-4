@@ -1,0 +1,19 @@
+$TTL 86400
+@	IN	SOA	ns1.digicore-17.test. admin.digicore-17.test. (
+			2026112402	; Serial (AAAAMMDDNN)
+			3600		; Refresh
+			900		; Retry
+			604800		; Expire
+			86400 )		; Negative cache TTL
+
+; Servidor de noms
+@	IN	NS	ns1.digicore-17.test.
+
+; Registres A
+ns1	IN	A	192.168.56.10
+servidor	IN	A	192.168.56.10
+client	IN	A	192.168.56.11
+
+; Alies
+www	IN	CNAME	servidor.digicore-17.test.
+proves    IN    A    192.168.56.12

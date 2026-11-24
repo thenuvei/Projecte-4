@@ -1,0 +1,13 @@
+$TTL 86400
+@	IN	SOA	ns1.digicore-17.test. admin.digicore-17.test. (
+			2026112401	; Serial (AAAAMMDDNN)
+			3600		; Refresh
+			900		; Retry
+			604800		; Expire
+			86400 )		; Negative cache TTL
+
+@	IN	NS	ns1.digicore-17.test.
+
+; Registres PTR (ultim octet de la IP)
+10	IN	PTR	ns1.digicore-17.test.
+11	IN	PTR	client.digicore-17.test.
