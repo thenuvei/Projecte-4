@@ -1,9 +1,9 @@
-# Pràctica gestors web: instal·lació i ús de Cockpit a Ubuntu Server
+# Pràctica gestors web: instal·lació i ús d'Ajenti a Ubuntu Server
 
 **Alumne:** Sergi Novell
-**Gestor gràfic:** Cockpit (port `9090`)
+**Gestor gràfic:** Ajenti 2 (port `8000`). El nostre grup és de tres, i per això em toca Ajenti.
 **Sistema:** Ubuntu Server 24.04.5 LTS en VirtualBox (host `server`)
-**Data:** 24/11/2026
+**Data:** 30/11/2026
 
 ---
 
@@ -35,90 +35,108 @@ sudo cat /etc/netplan/50-cloud-init.yaml
 ip -br a
 ```
 
-He afegit un segon adaptador "només amfitrió" a la MV i he canviat la IP de `enp0s8` a `192.168.56.10/24` amb netplan. Així el PC pot entrar al servidor amb el navegador.
+He afegit un segon adaptador "només amfitrió" a la MV i he posat la IP `192.168.56.10/24` a `enp0s8` amb netplan. Així el PC pot entrar al servidor des del navegador.
 
 ---
 
-## Fase 1. Instal·lació i documentació de Cockpit
+## Fase 1. Instal·lació i documentació d'Ajenti
 
-### 1. Instal·lació
+### 1. Instal·lació amb l'script oficial
 
-```bash
-sudo apt update -qq
-sudo apt install -y -qq cockpit
-```
-
-Cockpit és als repositoris oficials d'Ubuntu, així que n'hi ha prou amb `apt`. A més de Cockpit, s'instal·len les seves dependències, com ara `cockpit-ws` (el servidor web) i `network-manager`.
-
-![Procés d'instal·lació de Cockpit](./img/captura-02.png)
+![Final de l'script d'instal·lació d'Ajenti](./img/captura-02.png)
 
 ```bash
-sudo apt install --reinstall -y cockpit
-apt policy cockpit
+curl -fsSL https://raw.githubusercontent.com/ajenti/ajenti/master/scripts/install-venv.sh -o ajenti-install.sh
+sudo bash ajenti-install.sh 2>&1 | tee ajenti-install.log | tail -22
 ```
 
-Per documentar el procés he tornat a executar la instal·lació. Es veu com `apt` descarrega el paquet de `archive.ubuntu.com`, el desempaqueta i el configura. `apt policy` confirma que la versió instal·lada és la `314-1`.
+Faig servir l'script oficial `install-venv.sh`, que és el que recomana la documentació d'Ajenti per a Ubuntu 24.04. Abans d'executar-lo l'he descarregat i l'he mirat. L'script:
+- instal·la amb `apt` les dependències de Python (`python3-venv`, `python3-dev`, `build-essential`...)
+- crea un entorn virtual de Python a `/opt/ajenti` i hi instal·la Ajenti amb `pip`, amb els plugins Dashboard, File Manager, Notepad, Terminal, Services i Packages
+- crea la configuració `/etc/ajenti/config.yml` i un certificat SSL autosignat
+- crea el servei `ajenti` de systemd i l'engega
 
-![Servei cockpit.socket actiu i port 9090](./img/captura-03.png)
+L'script acaba amb `:: Complete` i diu que Ajenti escoltarà a `https://192.168.56.10:8000`, però el servei **no arrenca** (`Job for ajenti.service failed`). Vegeu el pas 2.
+
+### 2. Error: el port 8000 ja estava ocupat
+
+![Error del port 8000 i solució](./img/captura-03.png)
 
 ```bash
-sudo systemctl enable --now cockpit.socket
-systemctl status cockpit.socket --no-pager
-sudo ss -tlnp | grep 9090
+sudo grep 'Could not bind' /var/log/ajenti/ajenti.log | tail -1
+sudo ss -tlnp | grep ':8000'
+sudo systemctl disable --now kea-ctrl-agent
+sudo systemctl restart ajenti
+systemctl is-active kea-ctrl-agent ajenti
+sudo ss -tlnp | grep ':8000'
 ```
 
-El servei `cockpit.socket` està `active (listening)` i escolta al port `9090`. Cockpit només s'engega quan algú s'hi connecta, per això el que està sempre actiu és el *socket*.
+Al registre d'Ajenti surt `Could not bind: [Errno 98] Address already in use`: el port 8000 ja el feia servir un altre programa. Amb `ss` es veu que és `kea-ctrl-agent`, l'agent de control del Kea DHCP d'una pràctica anterior. Com que l'enunciat demana el port per defecte, he aturat i inhabilitat `kea-ctrl-agent`, que només serveix per gestionar Kea per API (el servidor DHCP funciona igual). Després `ajenti` queda `active` i escolta al port `8000`.
 
-### 2. Accés des del PC amfitrió
+### 3. Servei funcionant
 
-![Pantalla d'inici de sessió de Cockpit](./img/captura-04.png)
+![Servei ajenti actiu i port 8000](./img/captura-04.png)
+
+```bash
+systemctl status ajenti --no-pager | head -9
+sudo ss -tlnp | grep ':8000'
+sudo grep -A3 'bind:' /etc/ajenti/config.yml
+```
+
+`ajenti.service` està `active (running)` i escolta a `0.0.0.0:8000`, és a dir, a totes les interfícies. Ho confirma la configuració de `/etc/ajenti/config.yml` (`host: 0.0.0.0`, `port: 8000`).
+
+### 4. Primer accés des del PC amfitrió
+
+![Pantalla d'inici de sessió d'Ajenti](./img/captura-05.png)
 
 ```text
-https://192.168.56.10:9090
+https://192.168.56.10:8000
 ```
 
-Des del navegador del PC entro a la IP de l'adaptador només amfitrió pel port 9090. El navegador avisa que la connexió no és privada perquè el certificat és autosignat; a **Opcions avançades → Continua** surt la pantalla d'inici de sessió.
+Des del navegador del PC entro a la IP de l'adaptador només amfitrió pel port 8000. El navegador avisa que la connexió no és privada perquè el certificat és autosignat; a **Opcions avançades → Continua** surt la pantalla d'inici de sessió. Ajenti no té usuari propi: s'hi entra amb un usuari del sistema (`serginovell`).
 
-![Visió general de Cockpit](./img/captura-05.png)
+![Dashboard d'Ajenti](./img/captura-06.png)
 
-M'he connectat amb el meu usuari del servidor (`serginovell`). La pàgina **Visión global** mostra l'estat del sistema: CPU, memòria, nom del servidor, hora i actualitzacions pendents.
+La pàgina **Dashboard** mostra l'estat del servidor: nom, temps encès (*uptime*), CPU, memòria i càrrega del sistema.
 
-### 3. Com funciona Cockpit i quines funcions té
+### 5. Com funciona Ajenti i quines funcions té
 
-Cockpit és un panell web que fa servir els mateixos usuaris i serveis del sistema. Tot el que es fa des del navegador s'aplica de veritat al servidor, igual que si es fes amb comandes. Per fer canvis d'administrador cal clicar **Turn on administrative access** i posar la contrasenya (és com fer `sudo`).
+Ajenti és un panell web fet en Python que treballa directament amb el sistema: el que fas al navegador s'aplica de veritat al servidor. Per a les tasques d'administrador cal **elevar els permisos** (clicar l'usuari de dalt a la dreta → *Elevate* i posar la contrasenya), igual que fer `sudo`. Quan estàs elevat, la icona de l'usuari passa a ser una **R** de root.
 
 | Apartat | Per a què serveix |
 |---|---|
-| Visión global | Veure l'estat del servidor (CPU, memòria, hora, actualitzacions) |
-| Registros | Llegir els logs del sistema |
-| Almacenamiento | Veure discos i particions |
-| Redes | Veure i configurar les interfícies |
-| Cuentas | Crear usuaris i grups i canviar contrasenyes |
-| Servicios | Engegar, aturar i activar serveis |
+| Dashboard | Veure l'estat del servidor (CPU, memòria, càrrega, *uptime*) |
+| File Manager | Navegar pels fitxers, crear carpetes i fitxers, pujar-ne |
+| Notepad | Editar fitxers de text i de configuració |
 | Terminal | Obrir un terminal dins del navegador |
+| Services | Engegar, aturar, reiniciar i activar serveis |
+| Packages | Instal·lar i actualitzar paquets |
+| Plugins | Afegir funcions noves a Ajenti |
 
-#### 3.1 Crear un usuari
+#### 5.1 Aturar un servei (Services)
 
-![Formulari de crear un compte](./img/captura-06.png)
+![Servei cron aturat des d'Ajenti](./img/captura-07.png)
 
-A **Cuentas → Crear una cuenta** he creat l'usuari `uprova` (Usuari Prova) amb una contrasenya. Cockpit omple sol el directori `/home/uprova` i li dona l'UID `1101`.
+A **Services** he filtrat `cron` i l'he aturat amb el botó **■**. La icona passa de verd a taronja, que vol dir que el servei està aturat. Després l'he tornat a engegar amb el botó **▶**.
 
-#### 3.2 Crear un grup
+#### 5.2 Crear una carpeta (File Manager)
 
-![Formulari de crear un grup](./img/captura-07.png)
+![Carpeta prova-ajenti creada amb el File Manager](./img/captura-08.png)
 
-A **Cuentas → Crear nuevo grupo** he creat el grup `grupprova`. Cockpit li dona l'ID `1103`.
+Al **File Manager** he anat a `/home/serginovell` i, amb **New directory**, he creat la carpeta `prova-ajenti`.
 
-#### 3.3 Comprovació des del terminal
+#### 5.3 Comprovació des del terminal
 
-![Comprovació de l'usuari i el grup creats](./img/captura-08.png)
+![Comprovació del servei cron i de la carpeta](./img/captura-09.png)
 
 ```bash
-id uprova
-getent group grupprova
+systemctl is-active cron
+journalctl -u cron --since '-40 min' --no-pager | grep -E 'Stopp|Started' | tail -3
+ls -ld /home/serginovell/prova-ajenti
 ```
 
-Des del terminal es veu que l'usuari `uprova` (uid 1101) i el grup `grupprova` (gid 1103) existeixen de veritat al servidor. Això demostra que Cockpit fa els canvis al sistema.
+- `cron` surt `inactive`, i el registre mostra que es va aturar a les 15:28:11, que és quan el vaig parar des d'Ajenti.
+- La carpeta `prova-ajenti` existeix. El propietari és `root` perquè Ajenti fa les accions com a root quan tens els permisos elevats.
 
 ---
 
@@ -126,8 +144,8 @@ Des del terminal es veu que l'usuari `uprova` (uid 1101) i el grup `grupprova` (
 
 | Problema | Solució |
 |---|---|
-| La MV no tenia cap adaptador només amfitrió i `enp0s8` tenia una IP d'una pràctica anterior (`192.169.17.1`) | Afegir l'adaptador 2 a VirtualBox i canviar la IP a `192.168.56.10/24` al netplan |
-| El navegador diu "La connexió no és privada" | Normal: Cockpit fa servir un certificat autosignat. Opcions avançades → Continua |
-| Cockpit entra en "Acceso limitado" i no deixa crear usuaris | Clicar **Turn on administrative access** i posar la contrasenya |
-| La pàgina va mostrar "Desconectado: el servidor ha cerrado la conexión" | El servei `cockpit.service` es va reiniciar. Clicar **Reconectarse** |
-| En crear l'usuari, Cockpit va avisar que la contrasenya era feble (menys de 8 caràcters) | Cockpit revisa la qualitat de les contrasenyes. Com que és un usuari de prova, es crea igualment amb el botó "Crear la cuenta con la contraseña débil" |
+| Després de l'script, el servei `ajenti` no arrencava (`Can't open PID file /run/ajenti.pid`) | Mirar el registre `/var/log/ajenti/ajenti.log`, on surt l'error real: `Address already in use` |
+| El port 8000 l'ocupava `kea-ctrl-agent`, d'una pràctica anterior de Kea DHCP | `sudo systemctl disable --now kea-ctrl-agent` i `sudo systemctl restart ajenti` |
+| El navegador diu "La connexió no és privada" | Normal: el certificat és autosignat. Opcions avançades → Continua |
+| A Services surt "Superuser access required" | Clicar l'usuari de dalt a la dreta → *Elevate* i posar la contrasenya |
+| La carpeta creada amb el File Manager és de `root` | Ajenti treballa com a root quan està elevat. Si cal, es pot canviar amb `sudo chown serginovell: /home/serginovell/prova-ajenti` |
