@@ -41,22 +41,22 @@ A més hi ha 10 equips Windows 11 i una fibra simètrica de 600 Mbps.
 
 ## Fase 1. Respostes individuals
 
-## Fase 1 · Sergi
+### Fase 1 · Sergi
 
-### 1. Què copiar?
+#### 1. Què copiar?
 
 - **Quines són les dades més crítiques del servidor?** Les bases de dades de Comptabilitat i Clients (20 GB), perquè canvien constantment. Després els projectes actius i les carpetes personals. Els projectes ja tancats no canvien, així que n'hi ha prou amb arxivar-los una vegada.
 - **Cal fer còpia dels 10 equips clients?** No de l'equip sencer. Configuraria la **redirecció de carpetes** perquè l'Escriptori i els Documents es guardin al servidor i entrin a la seva còpia.
 - **Bases de dades:** no es copien com a fitxers normals, primer es fa un **volcat (dump)** perquè la còpia no quedi trencada.
 
-### 2. Periodicitat i tipus de còpia
+#### 2. Periodicitat i tipus de còpia
 
 - **Cada 2 hores:** volcat i còpia completa de Comptabilitat i Clients (cada 2 h i no cada 4 per tenir marge si una còpia falla).
 - **Diària:** còpia diferencial de dilluns a dijous a les 23:00. Per restaurar només calen dues còpies.
 - **Setmanal:** còpia completa el divendres a la nit.
 - **Retenció:** les completes es guarden 5 setmanes. Un cop al mes es fa una prova de restauració.
 
-### 3. Mitjans i ubicació
+#### 3. Mitjans i ubicació
 
 Seguiria la regla **3-2-1**:
 
@@ -66,23 +66,23 @@ Seguiria la regla **3-2-1**:
 
 ---
 
-## Fase 1 · Aitor
+### Fase 1 · Aitor
 
-### 1. Què copiar?
+#### 1. Què copiar?
 
 Les dades més crítiques de l'empresa es troben principalment al servidor de fitxers Ubuntu Server.
 
 - **Quines són les dades més crítiques del servidor?** La documentació necessària per al funcionament diari de l'empresa.
 - **Cal fer còpia dels 10 equips clients?** Sí, però només de les carpetes amb informació important, com per exemple Documents, ja que la majoria de dades ja estan guardades al servidor.
 
-### 2. Periodicitat i tipus de còpia
+#### 2. Periodicitat i tipus de còpia
 
 - **Cada 4 hores:** còpia incremental de les bases de dades de Comptabilitat i Clients.
 - **Diària:** còpia incremental de les bases de dades i documents.
 - **Setmanal:** el diumenge per la nit es fa una còpia completa de totes les dades del servidor.
 - **Mensual:** còpia completa de totes les dades, mantenint un historial d'almenys 30 dies.
 
-### 3. Mitjans i ubicació
+#### 3. Mitjans i ubicació
 
 Utilitzaria un **NAS** per guardar les còpies de seguretat diàries i un servei de **Cloud** per tenir una còpia externa al núvol.
 
@@ -92,22 +92,22 @@ Utilitzaria un **NAS** per guardar les còpies de seguretat diàries i un servei
 
 ---
 
-## Fase 1 · Pol
+### Fase 1 · Pol
 
-### 1. Què copiar?
+#### 1. Què copiar?
 
 - **Quines són les dades més crítiques del servidor?** Les bases de dades de Comptabilitat i Clients (20 GB), perquè canvien constantment i són essencials per al funcionament de l'empresa. Després hi ha els Documents de Projectes (300 GB) i les Carpetes Personals dels Usuaris (100 GB).
 - **Cal fer còpia dels 10 equips clients?** No cal fer una còpia completa dels 10 ordinadors, perquè la majoria de les dades ja estan guardades al servidor.
 - **Justificació:** és millor centralitzar les còpies al servidor per facilitar-ne la gestió i la recuperació. Tot i això, cal fer còpies dels documents importants que els tècnics guarden als seus ordinadors, especialment a la carpeta Documents.
 
-### 2. Periodicitat i tipus de còpia
+#### 2. Periodicitat i tipus de còpia
 
 - **Cada 4 hores:** còpia incremental de les bases de dades de Comptabilitat i Clients.
 - **Diàriament:** còpia incremental de tots els documents del servidor.
 - **Setmanalment:** còpia completa de totes les dades.
 - **Mensualment:** còpia completa per mantenir un historial de seguretat.
 
-### 3. Mitjans i ubicació
+#### 3. Mitjans i ubicació
 
 Utilitzaria tres mitjans:
 
@@ -186,6 +186,7 @@ Hem comparat les tres propostes punt per punt:
 | 14:00 | BD | BD | BD | BD | BD | — | — |
 | 16:00 | BD | BD | BD | BD | BD | — | — |
 | 18:00 | BD | BD | BD | BD | BD | — | — |
+| 20:00 | BD | BD | BD | BD | BD | — | — |
 | 22:00 | BD | BD | BD | BD | BD | BD | BD |
 | 23:00 | **DIF** | **DIF** | **DIF** | **DIF** | **COMP** | — | — |
 
@@ -209,7 +210,7 @@ Hem comparat les tres propostes punt per punt:
 
 | Còpia | Es guarda durant |
 |---|---|
-| Volcats de BD de cada 2 h | 7 dies |
+| Volcats de BD de cada 2 h | 7 dies al NAS i 30 dies al núvol (bloqueig immutable) |
 | Volcat de BD de les 22:00 | 5 setmanes |
 | Diferencials | 5 setmanes |
 | Completes del divendres | 5 setmanes |
