@@ -1,4 +1,4 @@
-# Tasca 7 - Monitorització de servidors Linux
+﻿# Tasca 7 - Monitorització de servidors Linux
 
 **Alumne:** Sergi Novell Valls
 
@@ -13,4 +13,4 @@ Dossier tècnic individual sobre la monitorització d'un servidor Ubuntu Server:
 | Element | Què hi ha |
 |---|---|
 | [documentacio.md](./documentacio.md) | El dossier tècnic, amb les 4 parts de l'enunciat |
-| [img/](./img/) | 17 captures de les comandes i de Cockpit |
+| [img/](./img/) | 18 captures de les comandes i de Cockpit |

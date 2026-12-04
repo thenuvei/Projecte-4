@@ -269,6 +269,29 @@ systemctl is-active cron
 
 `crontab -l` confirma que la tasca s'ha desat, i el servei `cron` està `active`, així que cada dia a les 20:00 el servidor actualitzarà la llista de paquets i els instal·larà. La tasca va al `crontab` de **root** perquè `apt` necessita permisos d'administrador.
 
+### Verificació del funcionament
+
+Per no haver d'esperar fins a les 20:00, he canviat temporalment l'hora de la tasca perquè s'executés al cap de dos minuts (18:02), i després l'he tornada a posar a les 20:00.
+
+```bash
+T=$(date -d '+2 min' '+%M %H')
+(sudo crontab -l | grep -v 'apt update'; echo "$T * * * apt update && apt upgrade -y") | sudo crontab -
+```
+
+![Execució de la tasca cron i tornada a les 20:00](./img/captura-18.png)
+
+```bash
+journalctl -u cron --since '-20 min' --no-pager | grep CMD
+grep -E 'Start-Date|Commandline|End-Date' /var/log/apt/history.log | tail -3
+(sudo crontab -l | grep -v 'apt update'; echo '0 20 * * * apt update && apt upgrade -y') | sudo crontab -
+sudo crontab -l
+```
+
+**Resultat:**
+- El registre de `cron` mostra `18:02:01 … CRON[1001]: (root) CMD (apt update && apt upgrade -y)`: a l'hora programada, `cron` ha executat la tasca com a root.
+- L'historial d'`apt` mostra un `Start-Date: 2026-12-04 18:02:51` amb `Commandline: apt upgrade -y`: després de l'`apt update`, l'actualització ha començat de veritat i ha instal·lat les versions noves dels paquets.
+- `crontab -l` torna a mostrar la línia original, `0 20 * * *`, així que la tasca queda programada cada dia a les 20:00.
+
 ---
 
 ## Problemes trobats
