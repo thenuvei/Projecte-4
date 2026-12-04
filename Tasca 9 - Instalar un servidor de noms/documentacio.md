@@ -7,7 +7,7 @@
 **Sistema:** Ubuntu Server 24.04.5 (servidor) + Zorin OS (client) en VirtualBox
 **Data:** 24/11/2026
 
-[Enunciat](https://github.com/SMX-ProjecteIntermodular/Projecte4/blob/main/activitats/Tasca09-DNS.md) · [Guia pas a pas](./guia-pas-a-pas.md) · [Configuració](./config/)
+[Enunciat](https://github.com/SMX-ProjecteIntermodular/Projecte4/blob/main/activitats/Tasca09-DNS.md) · [Configuració](./config/)
 
 ---
 

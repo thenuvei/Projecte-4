@@ -63,6 +63,18 @@ git show HEAD
 
 Mostra les metadades del darrer commit i, a continuació, el **diff** amb els canvis exactes. Aquí es veu que el fitxer `00-installer-config.yaml` és nou (`new file mode`) i que totes les línies són insercions (marcades amb `+`). `HEAD` és el punter al darrer commit de la branca actual.
 
+### Comparació amb l'eina gràfica de VS Code
+
+A VS Code, l'historial es pot veure a **Source Control → Git Graph** (captures 10 i 11 de la Part 4), i els canvis d'un commit en clicar-ne el fitxer (captura 12).
+
+| | Terminal | VS Code (Git Graph) |
+|---|---|---|
+| Historial (`git log`, `git log --oneline`) | Llista de text, un commit darrere l'altre | Gràfic amb una línia per branca i un punt per commit |
+| Dades de cada commit | Hash, autor, data i missatge | Les mateixes dades en columnes, i en clicar el commit se'n veuen els detalls |
+| Canvis d'un commit (`git show HEAD`) | Diff en text, amb `+` i `-` | Vista de dues columnes: versió anterior i nova, amb les insercions en verd i les eliminacions en vermell |
+
+El terminal és més ràpid i mostra exactament el que fa Git; VS Code és més visual i ajuda a entendre l'historial d'un cop d'ull, sobretot quan hi ha molts commits.
+
 ---
 
 ## Part 3: Recuperar versions anteriors del Working Directory
